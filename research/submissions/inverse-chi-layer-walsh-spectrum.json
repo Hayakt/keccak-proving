@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Walsh spectrum of the full inverse Keccak chi layer: parity rows cost an extra factor 1/2",
+  "research_direction": "Linear-approximation behaviour of the inverse Keccak chi layer at full 320-row scale, the backward nonlinear step in Keccak circuit/GKR analysis.",
+  "claim": "For the inverse chi row chi^-1 = chi^3 (proved two-sided inverse of the FIPS 202 chi row), the exact signed Walsh census over the 32 input masks, by output-mask type, is: weight 1: (-16,-8,0,8,16) counts (1,2,22,6,1); adjacent weight 2: (1,3,19,9,0); nonadjacent weight 2: (0,4,22,4,2); weight 3 or 4: (0,5,19,7,1); parity mask: (0,6,16,10,0). Hence every nonzero row value has magnitude 8 or 16, the maximum is 16 for every nonzero non-parity mask and only 8 for the parity mask, and magnitude 8 is attained for every nonzero mask. For the full 320-row inverse chi layer with r active output rows and p parity output rows, every Walsh value is 0 or has magnitude 2^e with 1600-2r <= e <= 1600-r-p, and both endpoint magnitudes 2^(1600-2r) and 2^(1600-r-p) are attained. So the maximal correlation of an inverse-layer component is exactly 2^(-r-p): each parity row costs an extra factor 1/2 beyond the active-row factor, a penalty the forward chi layer does not have (there defect-1 masks, including parity, attain correlation 2^-1 per row). Component nonlinearity of a single inverse row is therefore 8 for every nonzero non-parity mask and 12 for parity.",
+  "novelty": "Anti-duplicate check 2026-12-14: all 974 keccak-proving PR titles (311 open, 432 merged) searched for walsh/nonlinearity/spectrum/inverse-chi; bodies searched via GitHub issue search (nonlinearity+inverse: only open #963 chi^2 nonlinearity; linear structure: #624 chi row); credited research tree (745 paths) has no nonlinearity/inverse-Walsh slug (inverse-chi records are AND-count/depth only: six-per-row, depth frontier, two-layer optimum). Forward-layer Walsh defect law is credited but prices chi, where parity is defect 2 with max magnitude 8 while weight-1/adjacent masks reach 16 and other masks only 8; the inverse layer inverts this pattern (all non-parity masks reach 16, parity alone capped at 8), giving a different exact census (five signed types) and a different layer exponent law 1600-r-p vs forward 1600-total-defect. Open #963 is chi^2 component nonlinearity on one row, not chi^-1 and not the 320-row layer; open #504/#675 are forward single-row profiles.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-layer-walsh-defect-law.json",
+      "relationship": "Credited forward chi layer Walsh defect law (0 or +-2^(1600-total defect)). This bundle proves the inverse layer, whose census and exponent law differ: parity rows alone are capped, all other active rows attain magnitude 16."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/963",
+      "relationship": "Open: exact component-nonlinearity spectrum of chi^2 on one row (parity 12, singletons 4, others 8). Different iterate (chi^2 vs chi^-1=chi^3), single row only, no signed census or layer law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/504",
+      "relationship": "Open: forward chi row ANF/nonlinearity/differential profile. Forward direction only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/inverse-chi-six-per-row.json",
+      "relationship": "Credited inverse chi AND-count (exactly six per row); gate cost, not Walsh/correlation values."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak chi step formalized here; no text or code copied.",
+        "priority_evidence": "FIPS 202, published 2015."
+      }
+    ],
+    "discovery_basis": "Computed the full 32x32 inverse-chi row Walsh table in Python, found the five signed census types and the parity cap, then formalized the row law by kernel decide and lifted it to 320 rows by induction on the row count (product of row values, endpoint attainment by per-row choice)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/inverse-chi-layer-walsh-spectrum.json",
+    "reproduce": "Verify KeccakInvChiWalsh.exact_inv_chi_layer_walsh_spectrum under Lean 4.36 Policy v7; locally compiled with lean --trust=0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa43955052959E3708E3c3fdFD395f037Eb357539",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Original computation, formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0."
+  },
+  "limitations": "One inverse chi layer only: no claim about linear trails through theta/rho/pi, multi-round correlation, or AND-gate bounds. The layer Walsh value is formalized as the product of the 320 independent row Walsh values, which is the standard Walsh transform of a row-parallel layer. Row census is by finite kernel check over 32 masks; the layer exponent law and endpoint attainment are proved by induction, not by enumeration."
+}
